@@ -1,0 +1,13 @@
+{
+  "tool": "secops-bastion-audit/1.0.0",
+  "host": "edge-gw-01.corp.internal",
+  "timestamp_utc": "2027-01-01T00:00:00Z",
+  "summary": {"pass": 14, "warn": 1, "fail": 0, "score": 93},
+  "findings": [
+    {"id": "SSH-001", "cis": "CIS-5.2.8", "severity": "CRITICAL", "status": "PASS", "title": "Disable Direct Root SSH", "detail": "PermitRootLogin=no"},
+    {"id": "SSH-002", "cis": "CIS-5.2.10", "severity": "HIGH", "status": "PASS", "title": "Enforce Key-Based SSH Auth", "detail": "PasswordAuthentication=no"},
+    {"id": "SYS-001", "cis": "CIS-3.1.1", "severity": "HIGH", "status": "PASS", "title": "Disable IPv4 Forwarding", "detail": "net.ipv4.ip_forward=0"},
+    {"id": "FW-001", "cis": "CIS-3.5", "severity": "CRITICAL", "status": "PASS", "title": "Host Firewall Active", "detail": "nftables ruleset loaded"},
+    {"id": "AUD-001", "cis": "CIS-4.1", "severity": "HIGH", "status": "PASS", "title": "Linux Audit Daemon (auditd)", "detail": "auditd service active"}
+  ]
+}
