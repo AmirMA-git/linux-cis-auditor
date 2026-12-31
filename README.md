@@ -24,6 +24,12 @@ Production Linux servers drift over time as emergency maintenance, package upgra
   <img src="docs/audit-pipeline.svg" alt="Linux CIS Auditor Pipeline" width="100%" />
 </p>
 
+## CLI Drift Report Preview
+
+<p align="center">
+  <img src="docs/cli-preview.svg" alt="Linux CIS Auditor CLI Output" width="100%" />
+</p>
+
 ---
 
 ## Audited Control Matrix
