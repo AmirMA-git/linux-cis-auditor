@@ -81,15 +81,26 @@ record_check() {
 
 check_sshd_option() {
   local id="$1" cis="$2" sev="$3" key="$4" expected="$5" title="$6"
-  local cfg="/etc/ssh/sshd_config"
-  if [[ ! -r "$cfg" ]]; then
-    record_check "$id" "$cis" "$sev" "WARN" "$title" "sshd_config unreadable or absent (run with sudo)"
-    return
+  local val=""
+  if command -v sshd >/dev/null 2>&1; then
+    val="$(sshd -T 2>/dev/null | awk -v k="${key,,}" '$1==k {print $2; exit}' || true)"
   fi
-  local val
-  val="$(awk -v k="$key" 'BEGIN{IGNORECASE=1} !/^[[:space:]]*#/ && tolower($1)==tolower(k) {v=$2} END{print v}' "$cfg")"
   if [[ -z "$val" ]]; then
-    record_check "$id" "$cis" "$sev" "WARN" "$title" "$key not explicitly pinned in $cfg"
+    local files=()
+    [[ -r /etc/ssh/sshd_config ]] && files+=(/etc/ssh/sshd_config)
+    if [[ -d /etc/ssh/sshd_config.d ]]; then
+      while IFS= read -r f; do
+        [[ -r "$f" ]] && files+=("$f")
+      done < <(find /etc/ssh/sshd_config.d -maxdepth 1 -type f -name '*.conf' 2>/dev/null | sort)
+    fi
+    if [[ ${#files[@]} -eq 0 ]]; then
+      record_check "$id" "$cis" "$sev" "WARN" "$title" "sshd_config unreadable or absent (run with sudo)"
+      return
+    fi
+    val="$(awk -v k="$key" 'BEGIN{IGNORECASE=1} !/^[[:space:]]*#/ && tolower($1)==tolower(k) {v=$2} END{print v}' "${files[@]}")"
+  fi
+  if [[ -z "$val" ]]; then
+    record_check "$id" "$cis" "$sev" "WARN" "$title" "$key not explicitly pinned in sshd config"
   elif [[ "${val,,}" == "${expected,,}" ]]; then
     record_check "$id" "$cis" "$sev" "PASS" "$title" "$key=$val"
   else
